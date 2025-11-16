@@ -1,3 +1,106 @@
+# 最新更新 (wangerzi)
+
+## 🔧 本次修复内容
+
+ISSUE：https://github.com/Axixi2233/chiaki-android/issues/5
+
+实测华为 M3 EMUI 4.1.3，Android 6 版本只能用 DEBUG 包
+
+### 1. 修复 Android 6 设备导入配置问题
+**问题描述：** 在华为平板 M3（EMUI 4.1.3, Android 6）等旧设备上，导入配置功能中的 `.json` 文件显示为灰色，无法选择。
+
+**修复方案：** 
+- 修改了 `SettingsFragment.kt` 中的文件选择器 MimeType 设置
+- 从单一的 `application/json` 改为支持多种 MimeType：`*/*` + `application/json`, `text/plain`, `application/octet-stream`
+- 提升了在旧版 Android 系统和不同文件管理器上的兼容性
+
+**影响范围：** Android 6.0+ 所有设备，特别改善了旧设备的体验
+
+### 2. Docker 容器化构建支持
+**新增功能：** 无需配置复杂的 Android 开发环境，使用 Docker 一键打包 APK
+
+**优势：**
+- ✅ 零环境配置，只需安装 Docker
+- ✅ 构建环境隔离，避免本地环境污染
+- ✅ 跨平台支持（macOS/Linux/Windows）
+- ✅ 可复现的构建结果
+
+## 📦 Docker 打包指南
+
+### 前置要求
+- 已安装 Docker Desktop（[下载地址](https://www.docker.com/products/docker-desktop)）
+- Docker 守护进程正在运行
+- 确保有足够的磁盘空间（首次构建约需 5-8GB）
+
+### 快速开始
+
+#### 1. 克隆项目（如果还没有）
+```bash
+git clone https://github.com/wangerzi/chiaki-android-fix.git
+cd chiaki-android-fix
+```
+
+#### 2. 获取第三方依赖（首次构建必需）
+```bash
+cd third-party
+git clone --depth=1 https://github.com/nanopb/nanopb.git
+git clone --depth=1 https://github.com/ceph/gf-complete.git
+git clone --depth=1 https://github.com/tsuraan/Jerasure.git jerasure
+cd ..
+```
+
+#### 3. 构建 APK
+
+**构建 Debug 版本：**
+```bash
+./scripts/build-android-docker.sh debug
+```
+
+**构建 Release 版本：**
+```bash
+./scripts/build-android-docker.sh release
+```
+
+#### 4. 获取 APK
+
+构建完成后，APK 文件位于：
+```
+android/app/build/outputs/apk/debug/app-debug.apk        # Debug 版本
+android/app/build/outputs/apk/release/app-release.apk    # Release 版本
+```
+
+### 构建时间参考
+- 首次构建：约 15-20 分钟（需要下载 Docker 镜像和依赖）
+- 后续构建：约 5-10 分钟（利用缓存）
+
+### 常见问题
+
+**Q: Docker 镜像构建失败？**
+```bash
+# 清理 Docker 缓存后重试
+docker system prune -a
+./scripts/build-android-docker.sh debug
+```
+
+**Q: 提示找不到 nanopb 等依赖？**
+```bash
+# 确保已克隆第三方依赖到 third-party 目录
+ls third-party/  # 应该能看到 nanopb, gf-complete, jerasure 目录
+```
+
+**Q: M1/M2 Mac 构建速度慢？**
+> Docker 镜像使用 `linux/amd64` 架构以兼容 Android NDK，在 ARM 架构的 Mac 上会通过 Rosetta 模拟运行，速度会稍慢但能正常工作。
+
+**Q: 如何安装到设备？**
+```bash
+# 通过 ADB 安装（确保设备已开启 USB 调试）
+adb install android/app/build/outputs/apk/debug/app-debug.apk
+
+# 或直接将 APK 文件传输到手机安装
+```
+
+---
+
 # 主项目来自: https://git.sr.ht/~thestr4ng3r/chiaki <br>此项目是对安卓端进行的功能修改。
 
 # Chiaki Android 阿西西修改版
